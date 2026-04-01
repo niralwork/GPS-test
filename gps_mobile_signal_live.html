@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>קליטת GPS - מובייל</title>
+  <style>
+    :root {
+      --green: #16a34a;
+      --yellow: #facc15;
+      --orange: #f97316;
+      --red: #dc2626;
+      --bg1: #0f172a;
+      --bg2: #1e293b;
+      --card: rgba(255,255,255,0.08);
+      --border: rgba(255,255,255,0.12);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: linear-gradient(180deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      padding: 18px 16px 28px;
+    }
+
+    .desktop-warning {
+      display: none;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      color: white;
+    }
+
+    .desktop-warning .box {
+      max-width: 420px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .top {
+      margin-top: 6px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      color: #93c5fd;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.15;
+    }
+
+    .sub {
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero {
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 14px;
+      color: white;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.18);
+    }
+
+    .main-meter {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .main-meter .value {
+      font-size: 54px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .main-meter .unit {
+      font-size: 20px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .status-text {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .details {
+      color: var(--muted);
+      line-height: 1.6;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .bar-wrap {
+      margin-top: 18px;
+    }
+
+    .bar {
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mini {
+      padding: 16px;
+    }
+
+    .mini .label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .mini .val {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .levels {
+      padding: 16px;
+    }
+
+    .levels h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .level-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .level {
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .level strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 16px;
+    }
+
+    .level span {
+      display: block;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .green { background: var(--green); color: white; }
+    .yellow { background: var(--yellow); color: #111827; }
+    .orange { background: var(--orange); color: white; }
+    .red { background: var(--red); color: white; }
+    .neutral { background: #475569; color: white; }
+
+    @media (min-width: 768px) {
+      .app { display: none; }
+      .desktop-warning { display: flex; }
+    }
+
+    @media (max-width: 380px) {
+      h1 { font-size: 26px; }
+      .main-meter .value { font-size: 46px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="eyebrow">מובייל בלבד</div>
+      <h1>מד קליטת GPS</h1>
+      <div class="sub">עם פתיחת היישום מתבצעת בקשה למיקום, והמדידה מתעדכנת באופן רציף לפי דיוק ה-GPS שהמכשיר מחזיר.</div>
+    </div>
+
+    <div class="card hero">
+      <div id="statusChip" class="status-chip neutral"><span class="dot"></span>מאתחל מיקום</div>
+
+      <div class="main-meter">
+        <div id="accuracyValue" class="value">-</div>
+        <div class="unit">מטר</div>
+      </div>
+
+      <div id="statusText" class="status-text">ממתין לקבלת מיקום...</div>
+      <div id="detailsText" class="details">היישום מבצע דגימה רציפה של המיקום ומעדכן את רמת הקליטה בהתאם.</div>
+
+      <div class="bar-wrap">
+        <div class="bar">
+          <div id="barFill" class="bar-fill neutral"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card mini">
+        <div class="label">קואורדינטות</div>
+        <div id="coordsValue" class="val">-</div>
+      </div>
+      <div class="card mini">
+        <div class="label">עדכון אחרון</div>
+        <div id="timeValue" class="val">-</div>
+      </div>
+      <div class="card mini">
+        <div class="label">מהירות</div>
+        <div id="speedValue" class="val">-</div>
+      </div>
+      <div class="card mini">
+        <div class="label">כיוון</div>
+        <div id="headingValue" class="val">-</div>
+      </div>
+    </div>
+
+    <div class="card levels">
+      <h2>רמות קליטה</h2>
+      <div class="level-list">
+        <div class="level">
+          <strong>🟢 רמה 1 - קליטה מצוינת</strong>
+          <span>דיוק: עד 5 מטר</span>
+          <span>צבע: ירוק</span>
+        </div>
+        <div class="level">
+          <strong>🟡 רמה 2 - קליטה טובה</strong>
+          <span>דיוק: 5 עד 15 מטר</span>
+          <span>צבע: צהוב</span>
+        </div>
+        <div class="level">
+          <strong>🟠 רמה 3 - קליטה בינונית</strong>
+          <span>דיוק: 15 עד 30 מטר</span>
+          <span>צבע: כתום</span>
+        </div>
+        <div class="level">
+          <strong>🔴 רמה 4 - קליטה נמוכה</strong>
+          <span>דיוק: מעל 30 מטר</span>
+          <span>צבע: אדום</span>
+        </div>
+      </div>
+      <div class="footer-note">כדי שהדגימה תעבוד, יש לאשר גישה למיקום במכשיר.</div>
+    </div>
+  </div>
+
+  <div class="desktop-warning">
+    <div class="box">
+      <h2>תצוגה זו מיועדת למובייל בלבד</h2>
+      <p>פתח את הקובץ במכשיר נייד כדי לבצע דגימת GPS רציפה.</p>
+    </div>
+  </div>
+
+  <script>
+    const statusChip = document.getElementById('statusChip');
+    const accuracyValue = document.getElementById('accuracyValue');
+    const statusText = document.getElementById('statusText');
+    const detailsText = document.getElementById('detailsText');
+    const coordsValue = document.getElementById('coordsValue');
+    const timeValue = document.getElementById('timeValue');
+    const speedValue = document.getElementById('speedValue');
+    const headingValue = document.getElementById('headingValue');
+    const barFill = document.getElementById('barFill');
+
+    function getSignalLevel(accuracy) {
+      if (accuracy <= 5) {
+        return {
+          chipClass: 'green',
+          label: '🟢 רמה 1 - קליטה מצוינת',
+          text: 'הדיוק גבוה מאוד ומתאים לעבודה נקודתית.',
+          bar: 100
+        };
+      }
+      if (accuracy <= 15) {
+        return {
+          chipClass: 'yellow',
+          label: '🟡 רמה 2 - קליטה טובה',
+          text: 'הדיוק טוב ומתאים לרוב השימושים.',
+          bar: 72
+        };
+      }
+      if (accuracy <= 30) {
+        return {
+          chipClass: 'orange',
+          label: '🟠 רמה 3 - קליטה בינונית',
+          text: 'הדיוק בינוני ומתאים למיקום כללי.',
+          bar: 44
+        };
+      }
+      return {
+        chipClass: 'red',
+        label: '🔴 רמה 4 - קליטה נמוכה',
+        text: 'הדיוק נמוך, מומלץ להמתין לשיפור הקליטה.',
+        bar: 18
+      };
+    }
+
+    function formatSpeed(speedMps) {
+      if (speedMps == null || Number.isNaN(speedMps)) return '-';
+      const kmh = speedMps * 3.6;
+      return kmh.toFixed(1) + ' קמ"ש';
+    }
+
+    function formatHeading(heading) {
+      if (heading == null || Number.isNaN(heading)) return '-';
+      return Math.round(heading) + '°';
+    }
+
+    function setStatus(level, accuracy, position) {
+      statusChip.className = 'status-chip ' + level.chipClass;
+      statusChip.innerHTML = '<span class="dot"></span>' + level.label;
+      accuracyValue.textContent = Math.round(accuracy);
+      statusText.textContent = level.text;
+      detailsText.textContent = 'המדידה מתבצעת ברצף ומתעדכנת אוטומטית לפי איכות האות הנוכחית.';
+      coordsValue.textContent = position.coords.latitude.toFixed(6) + ', ' + position.coords.longitude.toFixed(6);
+      timeValue.textContent = new Date(position.timestamp).toLocaleTimeString('he-IL', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      speedValue.textContent = formatSpeed(position.coords.speed);
+      headingValue.textContent = formatHeading(position.coords.heading);
+      barFill.className = 'bar-fill ' + level.chipClass;
+      barFill.style.width = level.bar + '%';
+    }
+
+    function setError(message) {
+      statusChip.className = 'status-chip red';
+      statusChip.innerHTML = '<span class="dot"></span>שגיאת מיקום';
+      accuracyValue.textContent = '-';
+      statusText.textContent = message;
+      detailsText.textContent = 'יש לאשר גישה למיקום ולהפעיל שירותי מיקום במכשיר.';
+      coordsValue.textContent = '-';
+      timeValue.textContent = '-';
+      speedValue.textContent = '-';
+      headingValue.textContent = '-';
+      barFill.className = 'bar-fill red';
+      barFill.style.width = '12%';
+    }
+
+    function startTracking() {
+      if (!navigator.geolocation) {
+        setError('הדפדפן אינו תומך בשירותי מיקום.');
+        return;
+      }
+
+      navigator.geolocation.watchPosition(
+        (position) => {
+          const accuracy = position.coords.accuracy || 999;
+          const level = getSignalLevel(accuracy);
+          setStatus(level, accuracy, position);
+        },
+        (error) => {
+          const messages = {
+            1: 'הגישה למיקום נדחתה על ידי המשתמש.',
+            2: 'לא ניתן היה לקבל את מיקום המכשיר.',
+            3: 'פג הזמן לקבלת נתוני המיקום.'
+          };
+          setError(messages[error.code] || 'אירעה שגיאה בעת קבלת המיקום.');
+        },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 10000
+        }
+      );
+    }
+
+    window.addEventListener('load', startTracking);
+  </script>
+</body>
+</html>
